@@ -15,6 +15,8 @@
  */
 public class Temperature {
 
+  private static final double FAHRENHEIT_DEGREES_PER_CELSIUS_DEGREE = 9.0 / 5.0;
+
   private final double celsius;
 
   /**
@@ -41,7 +43,7 @@ public class Temperature {
    * @return degrees Fahrenheit
    */
   public double getFahrenheit() {
-    return celsius * 9 / 5 + 32;
+    return celsius * FAHRENHEIT_DEGREES_PER_CELSIUS_DEGREE + 32;
   }
 
   /**
@@ -62,6 +64,6 @@ public class Temperature {
    * @return a Temperature representing that value
    */
   public static Temperature fromFahrenheit(double fahrenheit) {
-    return fromCelsius((fahrenheit - 32) * 5 / 9);
+    return fromCelsius((fahrenheit - 32) / FAHRENHEIT_DEGREES_PER_CELSIUS_DEGREE);
   }
 }
