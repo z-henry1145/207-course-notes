@@ -19,6 +19,15 @@ class TriangleInputChecks {
       expectInvalid(input, "1\n2 2147483648\n", "row 2", "column 2");
       expectInvalid(input, "1 2\n", "row 1", "expected 1", "found 2");
 
+      expectInvalid(input, "\0" + "1\n2 3", "row 1", "column 1");
+      expectInvalid(input, "1\n2 3\0", "row 2", "column 2");
+      // U+2003 EM SPACE is whitespace in Java, at row edges and between numbers.
+      Files.writeString(input, "\u20031\u2003\n\u20032\u20033\u2003");
+      NumberTriangle spaced = NumberTriangle.loadTriangle(input.toString());
+      if (spaced.retrieve("l") != 2 || spaced.retrieve("r") != 3) {
+        throw new AssertionError("Unicode whitespace altered the row structure");
+      }
+
       Files.writeString(input, "-2147483648");
       NumberTriangle single = NumberTriangle.loadTriangle(input.toString());
       if (!single.isLeaf() || single.retrieve("") != Integer.MIN_VALUE) {

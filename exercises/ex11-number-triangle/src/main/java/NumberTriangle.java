@@ -114,7 +114,8 @@ public class NumberTriangle {
    * Reads in the NumberTriangle structure from a file.
    *
    * The file must contain at least one row. Row n contains n whitespace-separated
-   * decimal integers. See {@code input_tree.txt} for an example.
+   * decimal integers. Whitespace follows {@link Character#isWhitespace(int)}.
+   * See {@code input_tree.txt} for an example.
    *
    * The first row is the root of the NumberTriangle (call it 0).
    * The second line contains the two children of the root (call them 1L and 1R).
@@ -180,11 +181,11 @@ public class NumberTriangle {
     if (line == null) {
       throw new IOException("Missing triangle row " + rowNumber);
     }
-    String trimmed = line.trim();
+    String trimmed = line.strip();
     if (trimmed.isEmpty()) {
       throw new IOException("Empty triangle row " + rowNumber);
     }
-    String[] values = trimmed.split("\\s+");
+    String[] values = trimmed.split("\\p{javaWhitespace}+");
     if (values.length != rowNumber) {
       throw new IOException("Wrong width in row " + rowNumber + ": expected " + rowNumber
           + ", found " + values.length);
