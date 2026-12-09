@@ -16,7 +16,7 @@ public class FirstLetters {
 
     /**
      * Given a string of words separated by single spaces, returns a new string
-     * made of the first character of each word, in order. You may assume the
+     * made of the first Unicode code point of each word, in order. You may assume the
      * input contains at least one word.
      *
      * Example: {@code firstLetters("Good Morning")} returns {@code "GM"}.
@@ -27,7 +27,7 @@ public class FirstLetters {
     public static String firstLetters(String words) {
         StringBuilder initials = new StringBuilder();
         for (String word : words.split(" ")) {
-            initials.append(word.charAt(0));
+            initials.appendCodePoint(word.codePointAt(0));
         }
         return initials.toString();
     }
