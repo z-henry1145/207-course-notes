@@ -10,11 +10,25 @@
 
 在[图书馆类图](../plantuml/exercises/library-uml-starter.puml)里，两位读者先后预约同一本已借出的书，系统怎么知道下一位是谁？只给书加一个 `boolean hasHold` 会丢掉读者身份和顺序。因此每笔 `Hold` 都关联一位读者，每本可借的书保留一个有序队列。
 
-“现在是否已借出”可以由书关联的当前借阅记录回答。另一种设计是向中央借阅登记表查询。前者能就地检查预约条件，后者便于统一查找逾期记录。如果两处都独立保存“已借出”状态，还书时漏更新一处就会产生矛盾。这就是题目要求比较的取舍。[场景步骤和自习室用例](../exercises/design-answers.md)
+看图里 `LoanableItem` 和 `Loan` 之间的 `0..1`：它表示**一本馆藏副本在某一时刻**最多关联一笔当前借阅。一部小说可以有两本馆藏副本，所以仅凭书名判断“是否已借出”会答错。预约时应先按馆藏编号找到具体副本，再检查它的当前借阅。[场景步骤和自习室用例](../exercises/design-answers.md)
+
+**第 8 章第 2 题的英文短答示例**
+
+> A loanable copy can tell whether it is on loan by checking its link to the current loan. When a member requests a hold, the copy can check that link and add the member to its queue. A central loan register could also answer the question and would make it easier to find every overdue loan. With a register, each hold request would need a lookup by catalogue number. I would keep the current loan on the copy because that is where the hold decision is made.
 
 ## 用同一个目的地理解 Strategy
 
-在[导航练习](../exercises/ex16-strategy/src/main/java/Navigator.java)里，给同一个 `Navigator` 和同一个目的地 `Library`，先传入 `DrivingDirections`，再通过 `setDirectionGenerator` 换成 `TransitDirections`。第一次得到 `Drive to Library`，第二次得到 `Take transit to Library`。如果两次都返回开车路线，就该检查 setter 是否更新了策略，以及 `getDirections` 是否调用了当前策略。
+[导航练习](../exercises/ex16-strategy/src/main/java/Navigator.java)要求同一个对象能在运行时更换路线策略。下面只改变策略，目的地保持不变。
+
+```java
+Navigator navigator = new Navigator(new DrivingDirections());
+assert "Drive to Library".equals(navigator.getDirections("Library"));
+
+navigator.setDirectionGenerator(new TransitDirections());
+assert "Take transit to Library".equals(navigator.getDirections("Library"));
+```
+
+如果第二次重新创建一个 `Navigator`，即使 setter 完全没用，两次断言也可能都通过。复用同一个对象才能检验策略是否真的被替换。[课程的 JUnit 测试](../exercises/ex16-strategy/src/test/java/NavigatorTest.java)也保留了这个条件。
 
 [Manager 练习](../exercises/ex15-dependency-inversion/src/main/java/Manager.java)关注另一个问题：高层代码依赖哪一种类型？字段声明为 `IWorker` 只解决了一半。如果 setter 收到 `SuperWorker` 后仍自己 `new Worker()`，传进来的实现就永远不会被调用。由调用方提供实现，`Manager` 通过接口调用 `work()`，才完成这道题的依赖倒置。
 
