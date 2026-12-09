@@ -1,29 +1,45 @@
+/** A rectangle with mutable dimensions. */
 public class Rectangle {
-    private double width;
-    private double height;
+  private double width;
+  private double height;
 
-    public Rectangle(double w,double h){
-        this.width=w;
-        this.height=h;
-    }
+  /**
+   * Creates a rectangle with the given dimensions.
+   *
+   * @param width initial width
+   * @param height initial height
+   */
+  public Rectangle(double width, double height) {
+    this.width = width;
+    this.height = height;
+  }
 
-    public double area(){
-        return width*height;
-    }
+  /**
+   * Computes the area.
+   *
+   * @return the product of width and height
+   */
+  public double area() {
+    return width * height;
+  }
 
-    /**
-     * scales the rectangle
-     * @param factor
-     */
-    public void scale(double factor) {
-      width = width * factor;
-      height = height * factor;
-    }
+  /**
+   * Multiplies both dimensions by the same factor.
+   *
+   * @param factor multiplier for each dimension
+   */
+  public void scale(double factor) {
+    width *= factor;
+    height *= factor;
+  }
 
-    public boolean isLargerThan(Rectangle other){
-        if(area() > other.area())
-            return true;
-        else
-            return false;
-    }
+  /**
+   * Compares the rectangles by area.
+   *
+   * @param other rectangle to compare with this one
+   * @return whether this rectangle has the greater area
+   */
+  public boolean isLargerThan(Rectangle other) {
+    return area() > other.area();
+  }
 }
