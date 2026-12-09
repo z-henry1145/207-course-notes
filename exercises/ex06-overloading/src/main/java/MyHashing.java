@@ -52,8 +52,9 @@ public class MyHashing {
    * @return (previous seed + value) % MODULO
    */
   public int hash(char value) {
-    int previous = hash((int) value);
-    return (previous + value) % MODULO;
+    // Widen before adding so even a maximum int seed is reduced correctly.
+    long previous = hash((int) value);
+    return (int) ((previous + value) % MODULO);
   }
 
   /**
