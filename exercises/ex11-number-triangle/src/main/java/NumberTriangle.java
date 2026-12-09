@@ -29,8 +29,8 @@ import java.nio.file.Path;
  * the very same object (aliasing), not two equal copies.
  *
  * This class is minimally defined and is only intended to be constructed using the
- * {@link #loadTriangle(String)} method. There is no code enforcing the structure
- * described above, and you do not have to write any either.
+ * {@link #loadTriangle(String)} method. The loader checks the width of each row.
+ * The setters do not enforce this structure on subsequent edits.
  *
  * Relevant reading: the file-reading section of the "APIs, JSON, and Files" chapter.
  */
@@ -113,9 +113,8 @@ public class NumberTriangle {
   /**
    * Reads in the NumberTriangle structure from a file.
    *
-   * You may assume that it is a valid format with a height of at least 1, so there
-   * is at least one line with a number on it to start the file. Numbers on a line
-   * are separated by spaces. See {@code input_tree.txt} for an example.
+   * The file must contain at least one row. Row n contains n whitespace-separated
+   * decimal integers. See {@code input_tree.txt} for an example.
    *
    * The first row is the root of the NumberTriangle (call it 0).
    * The second line contains the two children of the root (call them 1L and 1R).
@@ -157,19 +156,16 @@ public class NumberTriangle {
    *
    * @param fname the file to load the NumberTriangle structure from
    * @return the topmost NumberTriangle object in the structure read from the file
-   * @throws IOException may naturally occur if an issue reading the file occurs
+   * @throws IOException if the file cannot be read or a row is malformed
    */
   public static NumberTriangle loadTriangle(String fname) throws IOException {
     try (BufferedReader reader = Files.newBufferedReader(Path.of(fname))) {
-      NumberTriangle top = new NumberTriangle(Integer.parseInt(reader.readLine().trim()));
-      NumberTriangle[] previous = {top};
+      NumberTriangle[] previous = parseRow(reader.readLine(), 1);
+      NumberTriangle top = previous[0];
       String line;
       while ((line = reader.readLine()) != null) {
-        String[] values = line.trim().split("\\s+");
-        NumberTriangle[] next = new NumberTriangle[values.length];
-        for (int i = 0; i < next.length; i++) {
-          next[i] = new NumberTriangle(Integer.parseInt(values[i]));
-        }
+        // Adjacent parents refer to the same child object in this row.
+        NumberTriangle[] next = parseRow(line, previous.length + 1);
         for (int i = 0; i < previous.length; i++) {
           previous[i].setLeft(next[i]);
           previous[i].setRight(next[i + 1]);
@@ -178,6 +174,30 @@ public class NumberTriangle {
       }
       return top;
     }
+  }
+
+  private static NumberTriangle[] parseRow(String line, int rowNumber) throws IOException {
+    if (line == null) {
+      throw new IOException("Missing triangle row " + rowNumber);
+    }
+    String trimmed = line.trim();
+    if (trimmed.isEmpty()) {
+      throw new IOException("Empty triangle row " + rowNumber);
+    }
+    String[] values = trimmed.split("\\s+");
+    if (values.length != rowNumber) {
+      throw new IOException("Wrong width in row " + rowNumber + ": expected " + rowNumber
+          + ", found " + values.length);
+    }
+    NumberTriangle[] row = new NumberTriangle[rowNumber];
+    for (int i = 0; i < row.length; i++) {
+      try {
+        row[i] = new NumberTriangle(Integer.parseInt(values[i]));
+      } catch (NumberFormatException ex) {
+        throw new IOException("Invalid integer in row " + rowNumber + ", column " + (i + 1), ex);
+      }
+    }
+    return row;
   }
 
   /**
